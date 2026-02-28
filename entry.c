@@ -183,6 +183,13 @@ entry (void)
 
 typedef void (*handler)(void);
 
+/* Forward declaration so the weak stub can call the Chopstx default. */
+void chx_handle_intr(void);
+
+/* HAL defines a strong usart2_irq_handler; this weak stub falls back to
+ * Chopstx thread wakeup when the HAL is not linked in. */
+__attribute__((weak)) void usart2_irq_handler(void) { chx_handle_intr(); }
+
 handler vector_table[] __attribute__ ((section(".startup.vectors"))) = {
   (handler)(&__main_stack_end__ - 32),
   entry,
@@ -227,8 +234,10 @@ handler vector_table[] __attribute__ ((section(".startup.vectors"))) = {
   /* 0xc0 */
 #if !defined(__ARM_ARCH_6M__)
   /* STM32F0 doesn't have more.  */
+  /* IRQ32-35: I2C1_ER, I2C2_EV, I2C2_ER, SPI1 */
   chx_handle_intr,  chx_handle_intr,  chx_handle_intr,  chx_handle_intr,
-  chx_handle_intr,  chx_handle_intr,  chx_handle_intr,  chx_handle_intr,
+  /* IRQ36-39: SPI2, USART1, USART2, USART3 */
+  chx_handle_intr,  chx_handle_intr,  usart2_irq_handler, chx_handle_intr,
   /* 0xe0 */
   chx_handle_intr /* EXT15_10 */,  chx_handle_intr /* RTCAlarm */,
   chx_handle_intr /* USBWakeup */, chx_handle_intr,
