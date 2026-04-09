@@ -83,17 +83,17 @@ static void nmi (void)
   for (;;);
 }
 
-static void hard_fault (void)
+__attribute__((weak)) void hard_fault (void)
 {
   for (;;);
 }
 
-static void mem_manage (void)
+__attribute__((weak)) void mem_manage (void)
 {
   for (;;);
 }
 
-static void bus_fault (void)
+__attribute__((weak)) void bus_fault (void)
 {
   for (;;);
 }
